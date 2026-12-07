@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pipeline Copilot</title>
+<meta name="description" content="An Account Executive's toolkit for field-service SaaS: lead prioritizer, discovery call prep, deal scorer and franchise deal planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18212b; --muted:#5b6876; --line:#d9dfe5;
+  --accent:#1f6fd1; --accent-ink:#ffffff; --soft:#eef1f4;
+  --good:#1f8a52; --warn:#b7791f; --bad:#c2372f;
+  --good-bg:#e5f4ec; --warn-bg:#fbf1dd; --bad-bg:#fbe7e5;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#11161c; --panel:#18202a; --ink:#e6ebf0; --muted:#98a5b3; --line:#2a3542;
+  --accent:#5b9bf0; --accent-ink:#06111f; --soft:#1f2933;
+  --good:#4cc185; --warn:#e3a84a; --bad:#ef6b62;
+  --good-bg:#16302a; --warn-bg:#33291a; --bad-bg:#3a1f1f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:12px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;max-width:64ch}
+.tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:1px dashed var(--line);padding:4px 8px;border-radius:3px}
+nav.mods{display:flex;gap:4px;overflow-x:auto;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.mod{all:unset;cursor:pointer;padding:10px 14px;font-weight:700;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.mod[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.mod:focus-visible,.row:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.intro{color:var(--muted);margin:0 0 14px;max-width:72ch}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.good{background:var(--good-bg);color:var(--good)} .pill.plain{background:var(--soft);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{all:unset;cursor:pointer;display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px 10px 0;overflow:hidden}
+.row[aria-selected="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.stripe{align-self:stretch;margin:-10px 0}
+.stripe.bad{background:var(--bad)} .stripe.warn{background:var(--warn)} .stripe.good{background:var(--good)}
+.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.meta{font-size:12.5px;color:var(--muted)}
+.score{font-family:var(--mono);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
+.score small{display:block;font-size:10.5px;font-weight:400;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0}
+.ph{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.ph h2{font-family:var(--display);font-size:28px;margin:0;line-height:1.05}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+@media (max-width:560px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--panel);padding:10px 14px}
+.k{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.v{font-family:var(--mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.pane{padding:18px}
+h3{font-family:var(--display);font-size:20px;letter-spacing:.02em;margin:18px 0 8px;text-transform:uppercase}
+h3:first-child{margin-top:0}
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.reasons li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 10px;background:var(--soft);border-radius:4px}
+.pts{font-family:var(--mono);font-weight:600;color:var(--good);text-align:right}
+.pts.neg{color:var(--bad)}
+ol.steps,ul.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+ol.steps b{display:block}
+.when{font-family:var(--mono);font-size:11.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.script{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:14px;font-size:14.5px;white-space:pre-wrap;max-width:70ch}
+.btn{all:unset;cursor:pointer;display:inline-flex;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:4px;font-size:14px;margin-top:10px}
+.obj{display:grid;gap:8px}
+.obj div{border-left:3px solid var(--warn);padding:6px 10px;background:var(--soft);border-radius:0 4px 4px 0}
+.obj b{display:block}
+.meddic{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:3px 9px;border-radius:3px;border:1px solid var(--line)}
+.chip.on{background:var(--good-bg);color:var(--good);border-color:transparent;font-weight:600}
+.chip.off{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.form input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.big3{grid-template-columns:minmax(0,1fr)}}
+.big3 div{border-top:3px solid var(--ink);padding-top:8px}
+.big3 .bv{font-family:var(--display);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big3 .bk{font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+details.how{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+details.how summary{cursor:pointer;font-weight:700}
+.cap{font-size:12.5px;color:var(--muted)}
+p{max-width:70ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Pipeline Copilot</h1>
+      <p class="sub">An Account Executive's toolkit for selling field-service software: decide who to call, prep the discovery call, score the pipeline, and plan multi-location franchise deals.</p>
+    </div>
+    <span class="tag">Sample data · fictional companies</span>
+  </header>
+  <nav class="mods" role="tablist" id="mods"></nav>
+  <main id="main"></main>
+  <details class="how">
+    <summary>How the scoring works</summary>
+    <div id="how"></div>
+    <p class="cap">Known limits: weights are hand-tuned from SMB and franchise selling experience, not trained on win/loss data. They're meant to be transparent and easy to argue with.</p>
+  </details>
+</div>
+
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+Math.round(n).toLocaleString();
+const tierOf=(s,hi,lo)=>s>=hi?"good":s>=lo?"warn":"bad";
+
+/* ---------------- Data ---------------- */
+const LEADS=[
+ {id:"basin",name:"Basin Comfort Heating & Air",trade:"HVAC",city:"Klamath Falls, OR",techs:8,contact:"Rosa (owner)",
+  source:"demo",tool:"paper",pricingViews:3,emailOpens:2,lastDays:0,contractEnd:null,
+  note:"Requested a demo after missing two jobs that were written on the whiteboard and wiped."},
+ {id:"sisters",name:"Three Sisters Plumbing",trade:"Plumbing",city:"Sisters, OR",techs:5,contact:"Jake (owner)",
+  source:"trial",tool:"spreadsheets",pricingViews:1,emailOpens:3,lastDays:1,contractEnd:null,
+  note:"Started a free trial yesterday; created 4 jobs but hasn't invited techs."},
+ {id:"gorge",name:"Columbia Gorge Electric",trade:"Electrical",city:"Hood River, OR",techs:14,contact:"Nina (ops manager)",
+  source:"outbound",tool:"competitor",pricingViews:0,emailOpens:2,lastDays:6,contractEnd:60,
+  note:"On a competitor FSM tool; contract renews in about 60 days. Opened two cold emails."},
+ {id:"tumalo",name:"Tumalo Tree Care",trade:"Tree service",city:"Tumalo, OR",techs:6,contact:"Ben (owner)",
+  source:"referral",tool:"paper",pricingViews:0,emailOpens:1,lastDays:3,contractEnd:null,
+  note:"Referred by Evergreen Lawn & Irrigation, a happy customer."},
+ {id:"snake",name:"Snake River Roofing",trade:"Roofing",city:"Ontario, OR",techs:22,contact:"Carl (GM)",
+  source:"webinar",tool:"spreadsheets",pricingViews:2,emailOpens:1,lastDays:5,contractEnd:null,
+  note:"Attended the 'Grow past 20 trucks' webinar. Asked a question about crew scheduling."},
+ {id:"willamette",name:"Willamette Window Cleaning",trade:"Cleaning",city:"Albany, OR",techs:2,contact:"Amy (owner)",
+  source:"outbound",tool:"paper",pricingViews:0,emailOpens:0,lastDays:21,contractEnd:null,
+  note:"Cold list. No engagement yet."}
+];
+const SOURCE={demo:["Inbound demo request",30],trial:["Inbound free trial",25],referral:["Customer referral",30],webinar:["Webinar attendee",15],outbound:["Outbound list",5]};
+const TOOL={paper:"paper and whiteboard",spreadsheets:"spreadsheets and QuickBooks",competitor:"a competitor's FSM tool"};
+
+const DEALS=[
+ {id:"crater",name:"Crater Lake Plumbing",trade:"Plumbing",stage:"Proposal",acv:5388,closeIn:6,lastDays:2,nextStep:true,competitor:false,contact:"Dave",
+  m:{M:1,E:1,D:1,Dp:0,I:1,C:1},note:"Owner liked the demo; wants to see the QuickBooks sync before signing."},
+ {id:"deschutes",name:"Deschutes Heating & Cooling",trade:"HVAC",stage:"Demo",acv:10788,closeIn:14,lastDays:9,nextStep:false,competitor:true,contact:"Lena",
+  m:{M:0,E:0,D:1,Dp:0,I:1,C:1},note:"Office manager Lena is a strong champion, but the owner hasn't joined a call. Also looking at a competitor."},
+ {id:"hood",name:"Mt. Hood Mechanical",trade:"HVAC",stage:"Negotiation",acv:7188,closeIn:3,lastDays:1,nextStep:true,competitor:true,contact:"Greg",
+  m:{M:1,E:1,D:1,Dp:1,I:1,C:1},note:"Asked for 15% off to match a competitor quote. Wants to go live before the winter rush."},
+ {id:"owyhee",name:"Owyhee Septic Services",trade:"Septic",stage:"Discovery",acv:2268,closeIn:30,lastDays:4,nextStep:true,competitor:false,contact:"Ray",
+  m:{M:0,E:1,D:0,Dp:0,I:1,C:0},note:"Owner-operator, 3 trucks. Pain is route planning and chasing payments."},
+ {id:"siskiyou",name:"Siskiyou Pest Control",trade:"Pest control",stage:"Proposal",acv:4188,closeIn:-5,lastDays:18,nextStep:false,competitor:false,contact:"Maria",
+  m:{M:1,E:1,D:1,Dp:0,I:1,C:0},note:"Proposal sent three weeks ago. Close date slipped; no reply to two follow-ups."},
+ {id:"alpine",name:"Alpine Garage Door Co.",trade:"Garage doors",stage:"Demo",acv:5388,closeIn:21,lastDays:3,nextStep:true,competitor:false,contact:"Sam",
+  m:{M:1,E:1,D:0,Dp:0,I:1,C:1},note:"Good demo. Sam wants a second session for the two lead techs."}
+];
+const MEDDIC=[["M","Metrics"],["E","Economic buyer"],["D","Decision criteria"],["Dp","Decision process"],["I","Identified pain"],["C","Champion"]];
+const STAGE={Discovery:10,Demo:25,Proposal:45,Negotiation:65};
+const QUOTA=30000;
+
+/* ---------------- Lead scoring ---------------- */
+function scoreLead(l){
+  const r=[];let s=0;
+  const [sl,sp]=SOURCE[l.source];s+=sp;r.push([sp,`${sl}.`]);
+  if(l.techs>=3&&l.techs<=20){s+=20;r.push([20,`${l.techs} techs, a strong fit for the core plans.`]);}
+  else if(l.techs>20){s+=15;r.push([15,`${l.techs} techs. Bigger deal, but likely a longer cycle and more stakeholders.`]);}
+  else {s+=5;r.push([5,`Only ${l.techs} techs, so a smaller deal on the entry plan.`]);}
+  if(l.tool==="paper"){s+=20;r.push([20,"Runs on paper and whiteboard, so the pain is obvious and there's no switching cost."]);}
+  else if(l.tool==="spreadsheets"){s+=15;r.push([15,"Runs on spreadsheets, so they've outgrown their current setup."]);}
+  else if(l.contractEnd&&l.contractEnd<=90){s+=15;r.push([15,`Competitor contract renews in ${l.contractEnd} days, so the switching window is open.`]);}
+  else {s+=5;r.push([5,"Already on a competitor, so expect a switching-cost objection."]);}
+  const pv=Math.min(15,l.pricingViews*5);if(pv){s+=pv;r.push([pv,`Viewed pricing ${l.pricingViews}×.`]);}
+  const eo=Math.min(9,l.emailOpens*3);if(eo){s+=eo;r.push([eo,`Opened ${l.emailOpens} email${l.emailOpens>1?"s":""}.`]);}
+  if(l.lastDays<=2){s+=15;r.push([15,l.lastDays===0?"Active today, so call while it's fresh.":`Active ${l.lastDays} day ago.`]);}
+  else if(l.lastDays<=7){s+=8;r.push([8,`Active ${l.lastDays} days ago.`]);}
+  else r.push([0,`No activity in ${l.lastDays} days.`]);
+  s=Math.min(100,s);
+  return {s,tier:tierOf(s,70,45),label:s>=70?"Call now":s>=45?"Today":"Nurture",r};
+}
+function opener(l){
+  const first=l.contact.split(" ")[0];
+  const o={
+   demo:`Hi ${first}, this is Hayden. You asked for a demo, so I wanted to reach you while it's top of mind. Before I show you anything, can I ask what made today the day you reached out?`,
+   trial:`Hi ${first}, Hayden here. I saw you started your trial and already have jobs in. Nice start. Most teams get the most out of week one once their techs are on the app. Do you have 15 minutes to get them set up together?`,
+   referral:`Hi ${first}, this is Hayden. Tom at Evergreen Lawn & Irrigation suggested I reach out. He's been running his crews on our platform. He thought you might be dealing with some of the same scheduling headaches he had. Is that fair?`,
+   webinar:`Hi ${first}, Hayden here. Thanks for joining the webinar on growing past 20 trucks. You asked about crew scheduling. I'd love to hear how you're handling it today with ${l.techs} techs on the road.`,
+   outbound: l.tool==="competitor"
+    ? `Hi ${first}, this is Hayden. I'll be quick. I work with electrical contractors in the Gorge, and a few switched to us at renewal time. If yours is coming up, would it be worth 15 minutes to compare before you auto-renew?`
+    : `Hi ${first}, this is Hayden. I work with ${l.trade.toLowerCase()} businesses around ${l.city.split(",")[0]} that run on paper. Most tell me the problem is jobs falling through the cracks and invoices going out late. Does any of that sound familiar?`
+  };
+  return o[l.source];
+}
+
+/* ---------------- Discovery prep ---------------- */
+const TRADE_PAIN={
+ HVAC:["Seasonal spikes in no-heat/no-cool calls","Selling maintenance agreements and tracking renewals","Getting techs to present repair-vs-replace options on site"],
+ Plumbing:["Emergency calls disrupting the day's schedule","Pricing consistency between techs","Collecting payment on site"],
+ Electrical:["Permit and inspection tracking","Multi-day jobs and crew assignment","Quoting larger projects quickly"],
+ "Tree service":["Estimates that sit unconverted","Crew and equipment scheduling","Weather reschedules"],
+ Roofing:["Long estimate-to-close cycle","Crew scheduling across many jobs","Material ordering and job costing"],
+ Cleaning:["Recurring route scheduling","Small-ticket invoicing taking too long","Customer reminders and rebooking"]
+};
+function discovery(l){
+  const pains=TRADE_PAIN[l.trade]||["Scheduling","Invoicing","Getting paid"];
+  const qs={
+   Situation:[`Walk me through what happens from the moment a customer calls until the job is paid.`,`How are your ${l.techs} techs getting their schedule each morning today?`,`What are you using for invoicing and the books right now?`],
+   Pain:[`Where does that process break down most often?`,`Tell me about the last time a job fell through the cracks. What happened?`,`${pains[0]}: how much of a headache is that for you?`],
+   Impact:[`Roughly how many hours a week does the office spend on scheduling and invoicing?`,`How long does it usually take to get paid after a job is done?`,`If nothing changes, what does next busy season look like?`],
+   Decision:[`Besides you, who else would weigh in on a decision like this?`,`What would you need to see to feel confident switching?`,`If this is a fit, what's your timeline to be up and running?`]
+  };
+  const obj=[];
+  obj.push(["\"It's too expensive.\"","Tie price to one recovered job a month. At a typical ticket, one job the whiteboard would have lost pays for the plan."]);
+  if(l.tool==="paper") obj.push(["\"Paper works fine for us.\"","Agree that it works, then ask what it costs when it doesn't: missed jobs, late invoices, the owner doing dispatch at night."]);
+  if(l.tool==="competitor") obj.push(["\"Switching is a pain and we're under contract.\"","Time the switch to the renewal date, offer guided data import, and plan go-live before the busy season."]);
+  if(l.tool==="spreadsheets") obj.push(["\"We'd have to re-enter everything.\"","Customer list and price book import from the spreadsheet. QuickBooks sync keeps the books where they are."]);
+  obj.push(["\"My techs won't use another app.\"","Show the tech view: today's jobs, directions, photos and take payment. Offer a 30-minute tech onboarding session."]);
+  if(l.techs>20) obj.push(["\"I need to run this by my partners.\"","Offer a short exec recap and get the decision-makers on the next call, with a mutual action plan."]);
+  return {pains,qs,obj};
+}
+
+/* ---------------- Deal scoring ---------------- */
+function scoreDeal(d){
+  const r=[];let s=STAGE[d.stage];r.push([s,`${d.stage} stage baseline.`]);
+  const have=MEDDIC.filter(([k])=>d.m[k]),miss=MEDDIC.filter(([k])=>!d.m[k]);
+  if(have.length){s+=have.length*5;r.push([have.length*5,`MEDDIC confirmed: ${have.map(x=>x[1]).join(", ")}.`]);}
+  if(d.lastDays>14){s-=20;r.push([-20,`No activity in ${d.lastDays} days.`]);}
+  else if(d.lastDays>7){s-=10;r.push([-10,`No activity in ${d.lastDays} days.`]);}
+  if(!d.nextStep){s-=10;r.push([-10,"No next meeting on the calendar."]);}
+  if(d.closeIn<0){s-=15;r.push([-15,`Close date passed ${-d.closeIn} days ago.`]);}
+  if(d.competitor){s-=5;r.push([-5,"Competitor involved."]);}
+  s=Math.max(5,Math.min(95,s));
+  return {s,tier:tierOf(s,65,40),r,miss};
+}
+function dealPlan(d,h){
+  const st=[];
+  if(d.closeIn<0) st.push(["Today","Reset the close date honestly",`The deal slipped. Call ${d.contact}, ask directly whether this is still a priority, and agree on a real date or mark it lost.`]);
+  if(d.lastDays>7&&d.closeIn>=0) st.push(["Today","Re-engage",`${d.lastDays} days of silence. Send a short message with one new reason to talk, such as a relevant customer story or a fix for their top concern.`]);
+  if(!d.m.E) st.push(["This week","Get the economic buyer in the room",`${d.contact} is a champion but doesn't sign. Ask ${d.contact} to bring the owner to a 20-minute ROI review.`]);
+  if(!d.m.M) st.push(["This week","Quantify the pain","Agree on 2–3 numbers, such as office hours, days to get paid and missed jobs, so the proposal is built on their math, not ours."]);
+  if(!d.m.Dp) st.push(["This week","Map the decision process","Confirm who signs, what paperwork is needed and the date they want to be live. Put it in a mutual action plan."]);
+  if(!d.m.C) st.push(["Next call","Build a champion","Find the person who feels the pain daily, usually the office manager or lead tech, and give them a reason to sell internally."]);
+  if(d.competitor&&d.stage==="Negotiation") st.push(["Before signing","Trade, don't discount",`Instead of 15% off, offer something with a give-get: an annual prepay discount or free onboarding in exchange for signing by the date ${d.contact} needs to be live.`]);
+  else if(d.competitor) st.push(["Next call","Set decision criteria that favor you","Ask what matters most in the decision and anchor on your strengths, such as payments, the tech app and onboarding."]);
+  if(d.stage==="Proposal"&&d.nextStep) st.push(["Before close","Remove the last blocker",d.note.includes("QuickBooks")?"Book a 15-minute QuickBooks sync walkthrough, then send the order form in the same email.":"Confirm there are no open questions and send the order form."]);
+  if(d.stage==="Negotiation") st.push([`${d.closeIn} days out`,"Close","Send the order form with a clear go-live date tied to their winter rush."]);
+  if(!st.length) st.push(["Next","Keep momentum","Confirm the next meeting and the agenda in writing."]);
+  return st;
+}
+function dealEmail(d,h){
+  const first=d.contact;
+  if(d.closeIn<0) return `Subject: Should I close the file?\n\nHi ${first},\n\nI haven't heard back on the proposal, which usually means priorities shifted. Totally fine if so.\n\nCould you let me know which is closest?\n1) Still interested, just busy. Let's pick a new date.\n2) Not a priority right now. Check back next quarter.\n3) We went another direction.\n\nEither way, I appreciate the time you've given this.\n\nHayden`;
+  if(!d.m.E) return `Subject: 20 minutes on the numbers?\n\nHi ${first},\n\nThanks again for walking me through how the office runs. You clearly see where the time is going.\n\nWould it help if I put together a short ROI view of the office hours and days-to-paid we talked about, and walked your owner through it? 20 minutes, and you'd have the numbers you need to make the case.\n\nDoes Thursday or Friday work?\n\nHayden`;
+  if(d.stage==="Negotiation") return `Subject: Getting you live before the rush\n\nHi ${first},\n\nI hear you on price. Rather than a straight discount, here's what I can do if we sign by Friday:\n\n• Annual prepay pricing\n• Onboarding included, so you're live before the winter rush\n\nI've attached the order form with both. Want to grab 10 minutes tomorrow to go over it?\n\nHayden`;
+  return `Subject: Next step for ${d.name}\n\nHi ${first},\n\nThanks for the time this week. Recapping what I heard: ${d.note.charAt(0).toLowerCase()+d.note.slice(1)}\n\nProposed next step: ${dealPlan(d,h)[0][1].toLowerCase()}. I'll send a calendar invite for later this week. Let me know if a different time works better.\n\nHayden`;
+}
+
+/* ---------------- Rendering ---------------- */
+const MODS=[["leads","Lead prioritizer"],["disc","Discovery prep"],["deals","Deal scorer"],["fran","Franchise planner"]];
+const S={mod:"leads",lead:null,deal:null,fran:{brand:"Apex Home Pros",locations:52,price:1000,pilot:5,enroll:75}};
+const LS=LEADS.map(l=>({...l,h:scoreLead(l)})).sort((a,b)=>b.h.s-a.h.s);
+const DS=DEALS.map(d=>({...d,h:scoreDeal(d)})).sort((a,b)=>b.acv*b.h.s-a.acv*a.h.s);
+S.lead=LS[0].id;S.deal=DS[0].id;
+
+function renderMods(){
+  const n=document.getElementById("mods");
+  n.innerHTML=MODS.map(([k,l])=>`<button class="mod" role="tab" aria-selected="${k===S.mod}" data-m="${k}">${l}</button>`).join("");
+  n.querySelectorAll(".mod").forEach(b=>b.onclick=()=>{S.mod=b.dataset.m;render();});
+}
+function rowsHTML(items,sel,attr,metaFn,label){
+  return items.map(x=>`<button class="row" role="option" aria-selected="${x.id===sel}" data-${attr}="${x.id}">
+    <span class="stripe ${x.h.tier}"></span>
+    <span style="min-width:0"><span class="nm">${esc(x.name)}</span><span class="meta">${metaFn(x)}</span></span>
+    <span class="score">${x.h.s}${label(x)}</span></button>`).join("");
+}
+function reasonsHTML(r){return `<ul class="reasons">${r.map(([p,t])=>`<li><span class="pts ${p<0?"neg":""}">${p>0?"+":""}${p}</span><span>${esc(t)}</span></li>`).join("")}</ul>`;}
+function copyBtn(id,text){return {html:`<button class="btn" data-copy="${id}">Copy</button> <span class="cap" id="${id}-ok" role="status"></span>`,id,text};}
+function wireCopy(root,items){
+  items.forEach(c=>{const b=root.querySelector(`[data-copy="${c.id}"]`);if(!b)return;
+    b.onclick=()=>{const m=document.getElementById(c.id+"-ok");
+      try{navigator.clipboard.writeText(c.text).then(()=>m.textContent="Copied",()=>m.textContent="Select the text to copy")}catch(e){m.textContent="Select the text to copy"}};});
+}
+
+function renderLeads(main){
+  const l=LS.find(x=>x.id===S.lead),h=l.h;
+  const c={good:0,warn:0,bad:0};LS.forEach(x=>c[x.h.tier]++);
+  const op=opener(l),cb=copyBtn("op",op);
+  main.innerHTML=`<p class="intro">Ranks today's leads so the best ones get called first. Inbound and referral leads close far more often than cold outbound, so source carries the most weight, followed by fit, pain and how recently they engaged.</p>
+  <div class="summary"><span class="pill good">${c.good} call now</span><span class="pill warn">${c.warn} today</span><span class="pill bad">${c.bad} nurture</span></div>
+  <div class="grid"><section><div class="list" role="listbox" aria-label="Leads">${rowsHTML(LS,S.lead,"l",x=>`${esc(x.trade)} · ${x.techs} techs · ${esc(SOURCE[x.source][0])}`,x=>`<small>${x.h.label}</small>`)}</div></section>
+  <section class="panel"><div class="ph"><div><h2>${esc(l.name)}</h2><div class="meta">${esc(l.trade)} · ${esc(l.city)} · ${esc(l.contact)}</div></div><span class="pill ${h.tier}" style="align-self:center">${h.label}</span></div>
+   <div class="pane"><h3>Why this score</h3>${reasonsHTML(h.r)}
+   <h3>Context</h3><p>${esc(l.note)}</p>
+   <h3>Opener</h3><div class="script">${esc(op)}</div>${cb.html}
+   <p><button class="btn" id="toDisc">Prep discovery for this lead →</button></p></div></section></div>`;
+  main.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lead=b.dataset.l;render();});
+  main.querySelector("#toDisc").onclick=()=>{S.mod="disc";render();};
+  wireCopy(main,[cb]);
+}
+
+function renderDisc(main){
+  const l=LS.find(x=>x.id===S.lead),d=discovery(l);
+  main.innerHTML=`<p class="intro">A one-page brief for the first call, built from the lead's trade, size and current tools: likely pains, discovery questions in order, and the objections to expect with how to handle them.</p>
+  <div class="grid"><section><div class="list" role="listbox" aria-label="Leads">${rowsHTML(LS,S.lead,"l",x=>`${esc(x.trade)} · ${x.techs} techs`,x=>`<small>score</small>`)}</div></section>
+  <section class="panel"><div class="ph"><div><h2>${esc(l.name)}</h2><div class="meta">Call brief · ${esc(l.contact)}</div></div></div>
+   <div class="facts"><div class="fact"><div class="k">Trade</div><div class="v">${esc(l.trade)}</div></div><div class="fact"><div class="k">Techs</div><div class="v">${l.techs}</div></div>
+    <div class="fact"><div class="k">Today they use</div><div class="v" style="font-size:14px">${esc(TOOL[l.tool])}</div></div><div class="fact"><div class="k">Source</div><div class="v" style="font-size:14px">${esc(SOURCE[l.source][0])}</div></div></div>
+   <div class="pane">
+    <h3>Goal for the call</h3><p>Confirm the pain and put a number on it, find out who decides, and book the demo with the decision-maker on it.</p>
+    <h3>Likely pains for ${esc(l.trade.toLowerCase())}</h3><ul class="qs">${d.pains.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+    ${Object.entries(d.qs).map(([k,v])=>`<h3>${k} questions</h3><ol class="steps">${v.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>`).join("")}
+    <h3>Objections to expect</h3><div class="obj">${d.obj.map(([o,a])=>`<div><b>${esc(o)}</b>${esc(a)}</div>`).join("")}</div>
+   </div></section></div>`;
+  main.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lead=b.dataset.l;render();});
+}
+
+function renderDeals(main){
+  const d=DS.find(x=>x.id===S.deal),h=d.h;
+  const total=DS.reduce((a,x)=>a+x.acv,0),weighted=DS.reduce((a,x)=>a+x.acv*x.h.s/100,0);
+  const atRisk=DS.filter(x=>x.h.tier==="bad").reduce((a,x)=>a+x.acv,0);
+  const em=dealEmail(d,h),cb=copyBtn("em",em);
+  main.innerHTML=`<p class="intro">Scores each open deal's chance to close from its stage, MEDDIC coverage and activity, then gives the next step and a follow-up email. Deals are sorted by weighted value, so the biggest real opportunities come first.</p>
+  <div class="summary"><span class="pill plain">Pipeline ${money(total)} ACV</span><span class="pill good">Weighted ${money(weighted)}</span><span class="pill ${weighted>=QUOTA?"good":"warn"}">${Math.round(weighted/QUOTA*100)}% of ${money(QUOTA)} monthly quota</span><span class="pill bad">${money(atRisk)} at risk</span></div>
+  <div class="grid"><section><div class="list" role="listbox" aria-label="Deals">${rowsHTML(DS,S.deal,"d",x=>`${x.stage} · ${money(x.acv)} · ${x.closeIn<0?"slipped":"closes in "+x.closeIn+"d"}`,x=>`%<small>win odds</small>`)}</div></section>
+  <section class="panel"><div class="ph"><div><h2>${esc(d.name)}</h2><div class="meta">${esc(d.trade)} · Contact: ${esc(d.contact)}</div></div><span class="pill ${h.tier}" style="align-self:center">${h.s}% to close</span></div>
+   <div class="facts"><div class="fact"><div class="k">Stage</div><div class="v">${d.stage}</div></div><div class="fact"><div class="k">ACV</div><div class="v">${money(d.acv)}</div></div>
+    <div class="fact"><div class="k">Close</div><div class="v">${d.closeIn<0?`${-d.closeIn}d late`:`${d.closeIn} days`}</div></div><div class="fact"><div class="k">Weighted</div><div class="v">${money(d.acv*h.s/100)}</div></div></div>
+   <div class="pane">
+    <h3>MEDDIC</h3><div class="meddic">${MEDDIC.map(([k,l])=>`<span class="chip ${d.m[k]?"on":"off"}">${d.m[k]?"✓":"✗"} ${l}</span>`).join("")}</div>
+    <h3>Why this score</h3>${reasonsHTML(h.r)}
+    <h3>Deal notes</h3><p>${esc(d.note)}</p>
+    <h3>Next steps</h3><ol class="steps">${dealPlan(d,h).map(([w,b,t])=>`<li><span class="when">${esc(w)}</span><b>${esc(b)}</b>${esc(t)}</li>`).join("")}</ol>
+    <h3>Follow-up email</h3><div class="script">${esc(em)}</div>${cb.html}
+   </div></section></div>`;
+  main.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.deal=b.dataset.d;render();});
+  wireCopy(main,[cb]);
+}
+
+function renderFran(main){
+  main.innerHTML=`<p class="intro">Plans a multi-location franchise deal: contract value, a pilot-then-waves rollout, who to involve at the franchisor and franchisee level, and a dated mutual action plan. Change the inputs to model a different brand.</p>
+  <section class="panel"><div class="form">
+    <label>Franchise brand<input id="f-brand" value="${esc(S.fran.brand)}" maxlength="60"></label>
+    <label>Locations<input id="f-loc" type="number" min="5" max="2000" value="${S.fran.locations}"></label>
+    <label>Price per location / year ($)<input id="f-price" type="number" min="100" step="50" value="${S.fran.price}"></label>
+    <label>Pilot locations<input id="f-pilot" type="number" min="1" max="50" value="${S.fran.pilot}"></label>
+    <label>Expected enrollment (%)<input id="f-enroll" type="number" min="10" max="100" value="${S.fran.enroll}"></label>
+  </div><div class="pane" id="fout"></div></section>`;
+  const ids={brand:"f-brand",locations:"f-loc",price:"f-price",pilot:"f-pilot",enroll:"f-enroll"};
+  Object.entries(ids).forEach(([k,id])=>main.querySelector("#"+id).oninput=e=>{S.fran[k]=k==="brand"?e.target.value:Number(e.target.value)||0;franOut();});
+  franOut();
+}
+function franOut(){
+  const f=S.fran,out=document.getElementById("fout");
+  const loc=Math.max(1,f.locations),pilot=Math.min(Math.max(1,f.pilot),loc),pct=Math.min(100,Math.max(0,f.enroll))/100;
+  const enrolled=Math.max(pilot,Math.round(loc*pct)),rest=enrolled-pilot,w1=Math.ceil(rest/2),w2=rest-w1;
+  const full=loc*f.price,expected=enrolled*f.price;
+  const start=new Date();const at=w=>{const d=new Date(start);d.setDate(d.getDate()+w*7);return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});};
+  const brand=esc(f.brand||"the brand");
+  const mapRows=[
+   ["VP of Operations (franchisor)","Economic buyer","Approves the brand-wide agreement and preferred-vendor status."],
+   ["Franchise business consultants","Champions","Coach owners day to day. If they recommend it, owners enroll."],
+   ["Franchise advisory council","Influencers","Owner representatives. Win them in the pilot and they carry the rollout."],
+   ["Franchisee owners","Buyers and users","Each location still decides to enroll and has to see value fast."],
+   ["IT / Finance (franchisor)","Gatekeepers","Security review, data ownership and billing structure."]
+  ];
+  const map=[
+   [0,"Executive alignment","Confirm goals, success metrics and the pilot scope with the VP of Operations."],
+   [1,"Security and data review","IT reviews data ownership and integrations; finance agrees on billing."],
+   [2,`Pilot kickoff (${pilot} locations)`,"Pick owners from the advisory council, then onboard and train office staff and techs."],
+   [6,"Pilot results review","Present jobs booked, days-to-paid and office hours saved against the agreed metrics."],
+   [7,"Brand-wide agreement signed",`Preferred-vendor status and pricing at ${money(f.price)} per location per year.`],
+   [8,`Wave 1 (${w1} locations)`,"Group webinars run with the franchise consultants, followed by 1:1 enrollment calls."],
+   [13,`Wave 2 (${w2} locations)`,"Remaining owners enroll; pilot owners share results at the regional meeting."],
+   [18,"Adoption check","Review usage by location and re-engage owners who enrolled but aren't active."]
+  ];
+  out.innerHTML=`<div class="big3">
+    <div><div class="bv">${money(full)}</div><div class="bk">contract value if all ${loc} locations enroll (per year)</div></div>
+    <div><div class="bv">${money(expected)}</div><div class="bk">expected ARR at ${Math.round(pct*100)}% enrollment (${enrolled} locations)</div></div>
+    <div><div class="bv">${pilot} → ${enrolled}</div><div class="bk">pilot locations to enrolled locations in ~18 weeks</div></div></div>
+   <h3>Stakeholder map</h3><div class="tbl"><table><thead><tr><th>Who</th><th>Role</th><th>Why they matter</th></tr></thead><tbody>
+    ${mapRows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
+   <h3>Mutual action plan for ${brand}</h3><div class="tbl"><table><thead><tr><th>Week of</th><th>Milestone</th><th>What happens</th></tr></thead><tbody>
+    ${map.map(r=>`<tr><td class="n">${at(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>
+   <h3>Success metrics to agree on up front</h3><ul class="qs"><li>Share of locations enrolled and active at 90 days</li><li>Days from job complete to paid</li><li>Office hours spent on scheduling and invoicing per week</li><li>Brand-level reporting adopted by the franchisor's ops team</li></ul>`;
+}
+
+const HOW={
+ leads:`<p><b>Lead score (0–100):</b> source (demo request or referral +30, free trial +25, webinar +15, outbound +5), fit (3–20 techs +20, 21+ +15, under 3 +5), pain (paper +20, spreadsheets +15, competitor renewing within 90 days +15, other competitor +5), engagement (+5 per pricing view up to 15, +3 per email open up to 9) and recency (active in the last 2 days +15, last 7 days +8). 70+ = call now, 45–69 = today, under 45 = nurture.</p>`,
+ disc:`<p><b>Discovery brief:</b> questions follow a situation → pain → impact → decision flow. Pains come from the lead's trade; objections are chosen from their current tool (paper, spreadsheets or a competitor) and team size.</p>`,
+ deals:`<p><b>Win odds:</b> stage baseline (Discovery 10, Demo 25, Proposal 45, Negotiation 65) plus 5 per confirmed MEDDIC element, minus 10 for 8–14 days of silence (20 for longer), 10 for no next meeting, 15 for a slipped close date and 5 when a competitor is involved. Clamped to 5–95%. Weighted value = ACV × win odds.</p>`,
+ fran:`<p><b>Franchise planner:</b> expected ARR = locations × enrollment rate × price per location. The pilot comes first; the remaining enrolled locations split across two waves. Dates are counted from today.</p>`
+};
+function render(){
+  renderMods();const main=document.getElementById("main");
+  ({leads:renderLeads,disc:renderDisc,deals:renderDeals,fran:renderFran})[S.mod](main);
+  document.getElementById("how").innerHTML=HOW[S.mod];
+}
+render();
+</script>
+</body>
+</html>
